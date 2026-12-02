@@ -3,9 +3,13 @@
 # ⚡ VENOM-MD ⚡
 **The Ultimate Premium WhatsApp MD Bot**
 
-<!-- Yahan aapki image ka link lagaya gaya hai -->
-<img src="https://kommodo.ai/i/DGUbSsu96jrgP98uxiUl" alt="VENOM-MD Banner" width="100%" style="border-radius: 10px;" />
+<!-- Yahan aapka diya hua Kommodo link lagaya gaya hai -->
+<a href="https://kommodo.ai/i/DGUbSsu96jrgP98uxiUl" target="_blank">
+  <img src="https://kommodo.ai/i/DGUbSsu96jrgP98uxiUl" alt="VENOM-MD Banner" width="100%" style="border-radius: 10px;" />
+</a>
 
+<br>
+<a href="https://kommodo.ai/i/DGUbSsu96jrgP98uxiUl"><b>🔗 VENOM Image Link (Click Here)</b></a>
 <br><br>
 
 [![Typing SVG](https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=24&pause=1000&color=00FF00&center=true&vCenter=true&width=435&lines=Welcome+to+VENOM-MD;Powered+by+Baileys;Ultra+Fast+%26+Stylish;24%2F7+Online+Hosting)](https://git.io/typing-svg)
