@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import makeWASocket, {
   useMultiFileAuthState,
-  fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   DisconnectReason,
 } from '@whiskeysockets/baileys';
 import pino from 'pino';
@@ -51,22 +51,6 @@ const fail = (msg) => {
   process.exit(1);
 };
 
-const askPairingCode = async (sock) => {
-  try {
-    log('PAIR', C.yellow, 'WhatsApp se 8-digit code maang rahe hain...');
-    await sleep(2000);
-    const code = await sock.requestPairingCode(PAIR_NUMBER);
-    const spaced = String(code).match(/.{1,4}/g)?.join('-') ?? code;
-    console.log('');
-    console.log(paint(C.green + C.bold, `    ▸ PAIRING_CODE = ${spaced}`));
-    console.log(paint(C.dim, '      (bot ke phone par WhatsApp > Linked devices > Link with phone number)'));
-    console.log('');
-    log('PAIR', C.cyan, 'Code de diya. Phone par type karein...');
-  } catch (err) {
-    fail(`pairing code nahi mila: ${err?.message ?? err}`);
-  }
-};
-
 /* ---------- main ---------- */
 async function main() {
   banner();
@@ -78,28 +62,44 @@ async function main() {
   log('INIT', C.blue, `Session dir: ${path.resolve(SESSION_DIR)} (${before} files)`);
 
   const { state, saveCreds } = await useMultiFileAuthState(SESSION_DIR);
-  const { version, isLatest } = await fetchLatestBaileysVersion();
-  log('INIT', C.blue, `Baileys version: ${version.join('.')} ${isLatest ? paint(C.green, '(latest)') : paint(C.yellow, '(not latest)')}`);
+  
+  // Latest WA Web version use kar rahe hain taake link error na aaye
+  const { version } = await fetchLatestWaWebVersion({});
+  log('INIT', C.blue, `WhatsApp Web version: ${version.join('.')}`);
 
   const sock = makeWASocket({
     version,
     auth: state,
     printQRInTerminal: false,
     logger: pino({ level: 'silent' }),
-    browser: ['VENOM-MD', 'Chrome', '1.0.0'],
+    browser: ['Windows', 'Chrome', '122.0.0.0'], // Identity fix
     markOnlineOnConnect: false,
   });
 
   sock.ev.on('creds.update', saveCreds);
 
-  if (!sock.authState.creds.registered) {
-    await askPairingCode(sock);
-  } else {
-    log('PAIR', C.green, 'Pehle se registered session mila. Direct connect...');
-  }
+  let pairingRequested = false;
 
   sock.ev.on('connection.update', async (update) => {
-    const { connection, lastDisconnect } = update;
+    const { connection, lastDisconnect, qr } = update;
+
+    // QR event ka wait karke pairing code maangna (Timing fix)
+    if (qr && !pairingRequested && !sock.authState.creds.registered) {
+      pairingRequested = true;
+      try {
+        log('PAIR', C.yellow, 'WhatsApp se 8-digit code maang rahe hain...');
+        await sleep(1500);
+        const code = await sock.requestPairingCode(PAIR_NUMBER);
+        const spaced = String(code).match(/.{1,4}/g)?.join('-') ?? code;
+        
+        console.log('');
+        console.log(paint(C.green + C.bold, `    ▸ PAIRING_CODE = ${spaced}`));
+        console.log(paint(C.dim, '      (bot ke phone par WhatsApp > Linked devices > Link with phone number)'));
+        console.log('');
+      } catch (err) {
+        fail(`pairing code nahi mila: ${err?.message ?? err}`);
+      }
+    }
 
     if (connection === 'open') {
       log('OK', C.green + C.bold, 'CONNECTED — WhatsApp link ho gaya.');
