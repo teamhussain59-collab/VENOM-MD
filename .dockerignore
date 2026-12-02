@@ -1,0 +1,9 @@
+node_modules
+session
+*.log
+.env
+.git
+.github
+test
+docs
+README.md
