@@ -4,8 +4,8 @@
 **The Ultimate Premium WhatsApp MD Bot**
 
 <!-- Yahan aapka diya hua Kommodo link lagaya gaya hai -->
-<a href="https://kommodo.ai/i/DGUbSsu96jrgP98uxiUl" target="_blank">
-  <img src="https://kommodo.ai/i/DGUbSsu96jrgP98uxiUl" alt="VENOM-MD Banner" width="100%" style="border-radius: 10px;" />
+<a href="https://imageupload.app/i/69bfc18a9dbe78eff5fa" target="_blank">
+  <img src="https://imageupload.app/i/69bfc18a9dbe78eff5fa" alt="VENOM-MD Banner" width="100%" style="border-radius: 10px;" />
 </a>
 
 <br>
