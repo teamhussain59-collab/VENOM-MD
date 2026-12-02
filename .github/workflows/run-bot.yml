@@ -1,0 +1,28 @@
+name: VENOM-MD Pairing Test
+on:
+  workflow_dispatch:
+jobs:
+  pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --omit=dev
+      - name: Run pairing test
+        env:
+          PAIR_NUMBER: ${{ secrets.PAIR_NUMBER }}
+        run: npm start
+      - name: List session folder
+        if: always()
+        run: ls -la session || true
+      - name: Upload session artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: session
+          path: session
+          if-no-files-found: warn
+          retention-days: 3
