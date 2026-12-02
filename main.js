@@ -20,8 +20,6 @@ const PAIR_NUMBER = (process.env.PAIR_NUMBER || '').replace(/\D/g, '');
 const PREFIX = process.env.PREFIX || '.';
 const OWNER = (process.env.OWNER_NUMBER || '').replace(/\D/g, '');
 const BOT_IMAGE_URL = 'https://iili.io/onFA8Ga.jpg';
-
-// Aapka WhatsApp Channel JID (Link se extract kiya gaya)
 const CHANNEL_JID = '0029Vb9FRVV8F2pDezlyrD0q@newsletter';
 
 // ═══════════ CONSOLE STYLING ═══════════
@@ -66,29 +64,45 @@ const commands = {
     await sock.sendMessage(from, { text: vipCard('Pong 🏓', `Latency: ${Date.now() - start}ms\nStatus: Online 🟢\nBot: VENOM-MD`) }, { quoted: msg });
   },
 
+  // ═══════════ NAYA VIP MENU ═══════════
   'menu': async (sock, msg, from, args) => {
+    const pushName = msg.pushName || 'User';
+    
     const menuBody = `*┏━━━━━━━━━━━━━━━━━━━━━━━━━━┓*
 *┃      ⚡ VENOM-MD ⚡      ┃*
+*┃   👤 User: ${pushName}*
+*┃   ⚙️ Prefix: [ ${PREFIX} ]*
 *┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛*
 
 *╭━━━「 📥 DOWNLOADER 」━━━╮*
-*│* ▸ .play [naam] - YT/Song
-*│* ▸ .img [naam] - Image
+*┃* ➢ ${PREFIX}play [naam]
+*┃* ➢ ${PREFIX}song [naam]
+*┃* ➢ ${PREFIX}video [naam]
+*┃* ➢ ${PREFIX}tiktok [link]
+*┃* ➢ ${PREFIX}img [query]
 *╰━━━━━━━━━━━━━━━━━━━━━━━━╯*
 
 *╭━━━「 🎨 TOOLS 」━━━╮*
-*│* ▸ .tts [text] - Voice
-*│* ▸ .short [url] - Short Link
-*│* ▸ .vv - Save One-View
-*│* ▸ .redeem [code] - Rewards
+*┃* ➢ ${PREFIX}tts [text]
+*┃* ➢ ${PREFIX}short [url]
+*┃* ➢ ${PREFIX}vv (Reply to media)
+*┃* ➢ ${PREFIX}redeem [code]
 *╰━━━━━━━━━━━━━━━━━━━━━━━━╯*
 
 *╭━━━「 👥 GROUP 」━━━╮*
-*│* ▸ .welcome [on/off]
+*┃* ➢ ${PREFIX}welcome [on/off]
+*┃* ➢ ${PREFIX}tagall (Coming Soon)
+*┃* ➢ ${PREFIX}kick [@user] (Coming Soon)
+*╰━━━━━━━━━━━━━━━━━━━━━━━━╯*
+
+*╭━━━「 ℹ️ INFO 」━━━╮*
+*┃* ➢ ${PREFIX}ping
+*┃* ➢ ${PREFIX}menu
 *╰━━━━━━━━━━━━━━━━━━━━━━━━╯*
 
 > *Powered by VENOM-MD ⚡*`;
-    await sock.sendMessage(from, { image: { url: BOT_IMAGE_URL }, caption: vipCard('Main Menu', menuBody) }, { quoted: msg });
+
+    await sock.sendMessage(from, { image: { url: BOT_IMAGE_URL }, caption: menuBody }, { quoted: msg });
   },
 
   'redeem': async (sock, msg, from, args) => {
@@ -153,7 +167,7 @@ const commands = {
 };
 
 /* ═══════════════════════════════════════════════════════════════════
-   🚀 THE ENGINE (Ise Change Karne Ki Zaroorat Nahi Hai)
+   🚀 THE ENGINE 
    ═══════════════════════════════════════════════════════════════════ */
 async function startBot() {
   showBanner();
@@ -183,13 +197,10 @@ async function startBot() {
       log('CORE', C.green, 'VENOM-MD IS ONLINE AND CONNECTED 🟢');
       console.log(paint(C.cyan, '  ═══════════════════════════════════════════════════════════════════'));
       
-      // Bot Online Notification Channel mein bhejna
       try {
         await sock.sendMessage(CHANNEL_JID, { text: vipCard('Bot Status', 'VENOM-MD is now ONLINE 🟢\nSab kuch theek chal raha hai.', 'CHANNEL LOG') });
         log('CHANNEL', C.green, 'Online status forwarded to channel.');
-      } catch (e) {
-        log('CHANNEL-ERR', C.red, 'Channel not found or bot is not followed.');
-      }
+      } catch (e) {}
     } else if (connection === 'close' && lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) {
       log('CORE', C.red, 'Connection lost. Reconnecting...');
       startBot();
@@ -255,7 +266,6 @@ async function startBot() {
     }
   });
 
-  // Anti-Delete Engine + Channel Forwarding
   sock.ev.on('messages.update', async (updates) => {
     for (const update of updates) {
       if (update.update?.messageStubType === 0) {
@@ -265,10 +275,8 @@ async function startBot() {
           const bodyText = deleted.message.conversation || deleted.message.extendedTextMessage?.text || '[Media]';
           const alertMsg = vipCard('🚨 Anti-Delete Alert', `User: @${sender.split('@')[0]}\nMessage:\n${bodyText}`);
           
-          // Jis chat mein delete hua wahan bhejna
           await sock.sendMessage(update.key.remoteJid, { text: alertMsg });
           
-          // Hamesha aapke channel mein forward karna
           try {
             await sock.sendMessage(CHANNEL_JID, { text: alertMsg });
             log('CHANNEL', C.red, 'Anti-Delete alert forwarded to channel.');
